@@ -4,17 +4,19 @@ name: Build ARTFLOW APK
 on:
   workflow_dispatch:
   push:
-    branches: [ main ]
+    branches:
+      - main
 
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
       - name: Check out project
         uses: actions/checkout@v4
 
       - name: Unpack Android project
-        run: unzip -o ARTFLOW-Android-Cloud-Build.zip -d .
+        run: unzip -o ARTFLOW-Android-Cloud-Build.zip -x ".github/*" -d .
 
       - name: Set up Java
         uses: actions/setup-java@v4
@@ -23,12 +25,10 @@ jobs:
           java-version: '17'
 
       - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
-        with:
-          packages: |
-            platform-tools
-            platforms;android-35
-            build-tools;35.0.0
+        uses: android-actions/setup-android@v4
+
+      - name: Install Android SDK components
+        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
@@ -45,4 +45,3 @@ jobs:
           path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
-
